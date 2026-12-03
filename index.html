@@ -1,196 +1,494 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
+<!doctype html>
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <title>藥局班表系統</title>
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-    <style>
-        body { font-family: "Microsoft JhengHei", sans-serif; padding: 20px; background: #f4f7f6; }
-        .config-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        table { border-collapse: collapse; width: 100%; table-layout: fixed; background: white; }
-        th, td { border: 1px solid #000; text-align: center; vertical-align: middle; padding: 4px; font-size: 13px; height: 35px; }
-        .header-row { background-color: #333; color: white; font-weight: bold; }
-        .date-row { background-color: #e3f2fd; font-weight: bold; font-size: 14px; }
-        .shift-label { background-color: #f5f5f5; font-weight: bold; width: 70px; }
-        .sat-cell { background-color: #fff9c4 !important; }
-        .sun-cell { background-color: #ffcdd2 !important; }
-        .btn { padding: 10px 20px; cursor: pointer; border-radius: 4px; border: none; margin-right: 10px; font-weight: bold; }
-        .btn-blue { background: #1976d2; color: white; }
-        .btn-green { background: #28a745; color: white; }
-        .staff-row { margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 8px; display: flex; align-items: center; gap: 10px; }
-        .sat-assign-box { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
-        .sat-item { background: #fffde7; padding: 8px; border-radius: 4px; border: 1px solid #fbc02d; font-size: 14px; }
-        .weekend-config { background: #e8f5e9; padding: 15px; border-radius: 4px; margin-top: 10px; border: 1px solid #81c784; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#6f9564">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="QUOKKA 貼圖館">
+<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/paulie0102-Bear/quokka/refs/heads/main/quokkabobo.png">
+<link rel="manifest" href="./manifest.json">
+<title>QUOKKA 貼圖收藏館</title>
+<style>
+:root{--green:#6f9564;--green2:#476b43;--cream:#fffaf0;--brown:#725640;--gold:#f2c66d;--shadow:0 5px 18px #493b2818;--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;color:#4a4039;background:#eaf3e5}
+button{font:inherit;border:0;cursor:pointer;touch-action:manipulation}
+#app{height:100dvh;display:flex;flex-direction:column;padding-top:var(--safeT);overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;background:#fffaf0;box-shadow:var(--shadow);z-index:2}
+.brand{font-weight:900;color:var(--green2);font-size:18px;display:flex;align-items:center;gap:8px}
+.brand img{width:30px;height:30px;object-fit:contain}
+.money{background:#fff0c5;color:#946414;border-radius:22px;padding:8px 12px;font-weight:900;white-space:nowrap}
+main{flex:1;overflow:auto;padding:14px 14px calc(88px + var(--safeB));overscroll-behavior:contain}
+.page{display:none}.page.active{display:block}
+.card{background:#fffaf0;border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}
+h2{font-size:18px;margin:0 0 12px;color:var(--green2)}
+p{line-height:1.55}
+.entry{min-height:130px;border-radius:18px;padding:16px;background:#fffaf0;box-shadow:var(--shadow);text-align:left;color:var(--brown);font-size:17px;font-weight:900}
+.entry span{display:block;font-size:36px;margin-bottom:10px}
+.btn{padding:12px 15px;border-radius:13px;background:var(--green);color:white;font-weight:800;min-height:44px}
+.btn.secondary{background:#eee6d8;color:#725640}.btn.gold{background:#e5ad4f;color:#fff}
+.btn:disabled{opacity:.45}
+.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}
+.small{font-size:12px;color:#907d6b}.muted{color:#907d6b}
+.album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.album-card{background:#fff;border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+.album-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#f7f4ed;border-radius:12px}
+.album-card.locked img{filter:grayscale(.55) opacity(.85)}
+.album-card strong{display:block;font-size:13px;margin:7px 0;line-height:1.35}
+.album-card .btn{width:100%;font-size:13px;padding:9px}
+.sticker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sticker{background:#fff;border-radius:14px;padding:8px;text-align:center;box-shadow:var(--shadow);min-width:0}
+.sticker img{width:100%;aspect-ratio:1;object-fit:contain}
+.sticker small{display:block;color:#8d7b68}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+#viewer{position:fixed;inset:0;background:#171717eF;z-index:20;display:none;align-items:center;justify-content:center;padding:22px}
+#viewer.show{display:flex}
+#viewer img{max-width:100%;max-height:78dvh;object-fit:contain}
+#viewer .close{position:absolute;right:18px;top:calc(18px + var(--safeT));background:#fff;color:#333;border-radius:50%;width:42px;height:42px;font-size:22px}
+#viewer .viewnav{position:absolute;bottom:calc(22px + var(--safeB));display:flex;gap:30px}
+#viewer .viewnav button{background:#fff;border-radius:20px;padding:10px 18px}
+nav{position:fixed;left:10px;right:10px;bottom:calc(8px + var(--safeB));z-index:10;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:7px;border-radius:19px;background:#594b3feF;box-shadow:0 7px 25px #0003}
+nav button{background:transparent;color:#eee2d5;border-radius:12px;min-height:54px;font-size:11px;font-weight:800}
+nav button.active{background:#ffffff26;color:#fff}
+nav span{display:block;font-size:21px;margin-bottom:2px}
+.character-row{display:flex;gap:10px;align-items:center;overflow-x:auto;padding:5px 0}
+.character{flex:0 0 92px;background:#fff;border:2px solid #eee0d0;border-radius:13px;padding:7px;text-align:center;font-size:11px;font-weight:800}
+.character.selected{border-color:var(--green);background:#edf7e9}
+.character img{width:66px;height:66px;object-fit:contain;display:block;margin:auto}
+.setting-line{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee4d6;gap:10px}
+.setting-line:last-child{border:0}
+input[type=file]{display:none}
+.progress{height:8px;background:#eee;border-radius:10px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:#69a66b;width:0}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--safeB));transform:translateX(-50%);background:#44392f;color:white;padding:10px 15px;border-radius:20px;z-index:700;max-width:90%;font-size:13px;display:none}
+
+/* ===== 夜市彈珠台（全螢幕）===== */
+.pb-layer{position:fixed;inset:0;z-index:600;display:none;flex-direction:column;padding:calc(8px + var(--safeT)) 10px calc(10px + var(--safeB));background:linear-gradient(180deg,#4a3470 0%,#251a45 100%);touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+.pb-layer.show{display:flex}
+.pb-top{display:flex;align-items:center;gap:8px}
+.pb-top .btn{min-height:38px;padding:6px 12px;font-size:13px}
+.pb-title{flex:1;text-align:center;font-size:16px;font-weight:900;color:#fff3c4}
+.pb-count{min-width:84px;text-align:right;font-size:12px;font-weight:900;color:#fff3c4}
+.pb-hint{margin:6px 0 4px;text-align:center;font-size:11px;font-weight:900;color:#e8dcff}
+.pb-field{position:relative;flex:1;min-height:0;overflow:hidden}
+.pb-stage{position:absolute;left:50%;top:50%;width:360px;height:560px;transform-origin:center center}
+.pb-canvas{position:absolute;left:0;top:0;width:360px;height:560px;border-radius:14px;box-shadow:0 5px 18px #0006}
+.pb-char{position:absolute;left:0;top:0;width:48px;height:48px;z-index:5;pointer-events:none;will-change:transform}
+.pb-char img{width:100%;height:100%;object-fit:contain;display:block}
+.pb-char-fallback{display:none;width:100%;height:100%;border-radius:50%;font-size:30px;line-height:48px;text-align:center;background:#fffaf0;border:2px solid #fff}
+.pb-controls{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;padding:8px 8px 0}
+.pb-joystick{position:relative;width:112px;height:112px;border-radius:50%;touch-action:none;background:#fffaf0bf;border:2px solid #fff;box-shadow:inset 0 2px 8px #785a3c38,0 3px 10px #00000024}
+.pb-knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0000004d}
+.pb-drop{width:96px;height:96px;border:0;border-radius:50%;touch-action:none;font-size:15px;font-weight:900;color:#fff;background:#e9a34a;box-shadow:0 5px 0 #c87922;transition:background .12s}
+.pb-drop.ready{background:#5f8f55;box-shadow:0 5px 0 #466d40}
+.pb-drop:active{transform:translateY(3px)}
+.pb-drop:disabled{opacity:.45;background:#e9a34a;box-shadow:0 5px 0 #c87922}
+.pb-result{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:#251a45d9}
+.pb-result.show{display:flex}
+.pb-result-card{width:100%;max-width:340px;background:#fffaf0;border-radius:22px;padding:20px;text-align:center;box-shadow:0 12px 40px #0006}
+.pb-result-card h3{margin:0 0 12px;font-size:20px;color:var(--green2)}
+.pb-res-line{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px dashed #eadfce;font-size:14px;color:#765b45}
+.pb-res-total{margin:14px 0;font-size:20px;font-weight:900;color:#c87922}
+.pb-result-card .btn{width:100%;margin-top:8px}
+</style>
 </head>
 <body>
+<div id="app">
+<header><div class="brand"><img src="https://raw.githubusercontent.com/paulie0102-Bear/quokka/refs/heads/main/quokkabobo.png" alt="">QUOKKA 貼圖收藏館</div><div class="money">💰 $<span id="money">0</span></div></header>
+<main>
+<section id="albumsPage" class="page active">
+  <div class="row between"><h2>📚 貼圖相簿</h2><span class="small" id="albumSummary"></span></div>
+  <div id="albumList" class="album-grid"></div>
+  <div id="albumDetail" style="display:none">
+    <div class="card">
+      <div class="row between"><button class="btn secondary" onclick="closeAlbum()">← 相簿列表</button><span id="albumPageLabel" class="small"></span></div>
+      <h2 id="albumTitle" style="margin-top:12px"></h2>
+      <div id="stickerGrid" class="sticker-grid"></div>
+      <div class="pager"><button class="btn secondary" id="prevPage" onclick="changeAlbumPage(-1)">上一頁</button><span id="pageInfo" class="small"></span><button class="btn" id="nextPage" onclick="changeAlbumPage(1)">下一頁</button></div>
+      <button class="btn gold" style="width:100%;margin-top:12px" onclick="downloadAlbum()">下載本相簿 ZIP</button>
+    </div>
+  </div>
+</section>
 
-<div class="config-card">
-    <h2>班表參數設定</h2>
-    <div>
-        <strong>年月選擇：</strong>
-        <input type="number" id="year" value="2026" style="width: 60px;" onchange="updateSatInputs()"> 年 
-        <input type="number" id="month" value="4" style="width: 40px;" onchange="updateSatInputs()"> 月
-    </div>
-    <hr>
-    <div id="staff-settings">
-        <strong>1. 員工固定時段與平日備註：</strong>
-        <div class="staff-row">
-            <input type="text" class="s-name" value="a" style="width:60px" oninput="updateSatInputs()"> 
-            <label><input type="checkbox" class="s-m" checked>早</label> 
-            <label><input type="checkbox" class="s-a">午</label> 
-            <label><input type="checkbox" class="s-e" checked>晚</label>
-            <input type="text" class="s-note" value="門市" placeholder="平日備註" style="width:80px">
-        </div>
-    </div>
-    <button onclick="addStaffRow()">+ 新增員工</button>
-    
-    <div class="weekend-config">
-        <strong>2. 週末「班」文字固定顯示：</strong><br>
-        週六顯示：<input type="text" id="fixed-sat-note" value="支援" style="width:80px"> 
-        週日顯示：<input type="text" id="fixed-sun-note" value="全天" style="width:80px">
-    </div>
+<section id="gamesPage" class="page">
+  <h2>🎮 遊戲區</h2>
+  <button class="entry" style="width:100%;margin-bottom:12px" onclick="startPinball()"><span>🎯</span>夜市彈珠台<small class="small">每局三顆彈珠，七格獎金，無限遊玩</small></button>
+  <div class="card"><div class="small">其他遊戲將來再加入，目前先專注於彈珠台。</div></div>
+</section>
 
-    <hr>
-    <strong>3. 週六早班指派：</strong>
-    <div id="sat-assignment-area" class="sat-assign-box"></div>
-    
-    <hr>
-    <strong>4. 特別休假排除：</strong>
-    <input type="text" id="exclude-input" style="width: 90%; margin-top:5px;" placeholder="例如：3-a, 5-b" oninput="renderSchedule()">
-    
-    <div style="margin-top: 20px;">
-        <button class="btn btn-blue" onclick="renderSchedule()">生成預覽</button>
-        <button class="btn btn-green" onclick="exportExcel()">匯出 Excel</button>
-    </div>
+<section id="settingsPage" class="page">
+  <h2>⚙️ 設定</h2>
+  <div class="card">
+    <div class="setting-line"><div><strong>匯出存檔</strong><div class="small">下載 JSON 備份</div></div><button class="btn" onclick="exportSave()">匯出</button></div>
+    <div class="setting-line"><div><strong>匯入存檔</strong><div class="small">以備份覆蓋目前進度</div></div><button class="btn secondary" onclick="document.getElementById('importFile').click()">匯入</button></div>
+    <div class="setting-line"><div><strong>更新到最新版本</strong><div class="small">檢查並套用 GitHub Pages 更新</div></div><button class="btn" onclick="updateApp()">更新</button></div>
+    <div class="setting-line"><div><strong>下載所有資源</strong><div class="small">下載已解鎖相簿的靜態圖與 APNG</div></div><button class="btn secondary" onclick="downloadAllAssets()">下載</button></div>
+    <div class="progress"><i id="downloadProgress"></i></div><div class="small" id="downloadStatus"></div>
+    <div class="setting-line"><div><strong>清除圖片快取</strong><div class="small">不會清除金錢、解鎖與遊戲存檔</div></div><button class="btn secondary" onclick="clearImageCache()">清除</button></div>
+  </div>
+  <div class="card">
+    <h2>彈珠台操作角色</h2><div class="small">直接使用原版 GitHub GIF 清單，點選即可切換。</div>
+    <div id="characterList" class="character-row"></div>
+  </div>
+  <div class="card"><div class="row between"><span>目前版本</span><strong>v1.1.0</strong></div><div class="small" style="margin-top:6px">存檔使用 IndexedDB，圖片快取與存檔分開管理。</div></div>
+  <input id="importFile" type="file" accept="application/json,.json">
+</section>
+</main>
+<nav>
+<button class="active" data-page="albums" onclick="showPage('albums')"><span>📚</span>相簿</button>
+<button data-page="games" onclick="showPage('games')"><span>🎮</span>遊戲</button>
+<button data-page="settings" onclick="showPage('settings')"><span>⚙️</span>設定</button>
+</nav>
 </div>
 
-<div id="schedule-output"></div>
+<div id="viewer"><button class="close" onclick="closeViewer()">×</button><img id="viewerImage" alt="動態貼圖"><div class="viewnav"><button onclick="moveViewer(-1)">上一張</button><button onclick="moveViewer(1)">下一張</button></div></div>
+
+<div id="pinballLayer" class="pb-layer">
+  <div class="pb-top"><button class="btn secondary" onclick="leavePinball()">← 返回</button><div class="pb-title">🎯 夜市彈珠台</div><div class="pb-count" id="pbCount"></div></div>
+  <div class="pb-hint" id="pbHint">搖桿左右移動・按「放下彈珠」</div>
+  <div class="pb-field" id="pbFieldWrap">
+    <div class="pb-stage" id="pbStage">
+      <canvas id="pbCanvas" class="pb-canvas" width="360" height="560"></canvas>
+      <div class="pb-char" id="pbPlayer"><img id="pbPlayerImg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pb-char-fallback">🐹</div></div>
+    </div>
+  </div>
+  <div class="pb-controls">
+    <div class="pb-joystick" id="pbJoystick"><div class="pb-knob" id="pbJoyKnob"></div></div>
+    <button class="pb-drop" id="pbDrop" type="button">放下彈珠</button>
+  </div>
+  <div class="pb-result" id="pbResult"><div class="pb-result-card"><h3>🎯 本局完成！</h3><div id="pbResultBody"></div><button class="btn" onclick="pbReplay()">🔄 再玩一局</button><button class="btn secondary" onclick="leavePinball()">← 返回遊戲區</button></div></div>
+</div>
+<div id="toast" class="toast"></div>
 
 <script>
-    function updateSatInputs() {
-        const year = parseInt(document.getElementById('year').value);
-        const month = parseInt(document.getElementById('month').value);
-        const area = document.getElementById('sat-assignment-area');
-        const names = Array.from(document.querySelectorAll('.s-name')).map(i => i.value).filter(v => v);
-        const lastDay = new Date(year, month, 0).getDate();
-        area.innerHTML = "";
-        let satCount = 1;
-        for (let d = 1; d <= lastDay; d++) {
-            let dateObj = new Date(year, month - 1, d);
-            if (dateObj.getDay() === 6) {
-                const div = document.createElement('div');
-                div.className = 'sat-item';
-                div.innerHTML = `第 ${satCount} 週 (${month}/${d})<br>
-                    <input type="text" class="sat-worker" data-date="${d}" list="staff-list" placeholder="填寫人名" style="width:100px">`;
-                area.appendChild(div);
-                satCount++;
-            }
-        }
-        let datalist = document.getElementById('staff-list') || document.createElement('datalist');
-        datalist.id = 'staff-list'; document.body.appendChild(datalist);
-        datalist.innerHTML = names.map(n => `<option value="${n}">`).join('');
+"use strict";
+const DB_NAME="QUOKKA_STICKER_DB",DB_VERSION=1,STATE_KEY="main";
+const MEMBER_BASE="https://raw.githubusercontent.com/paulie0102-Bear/farm/refs/heads/main/member/";
+const CHARACTERS=[
+{id:"BOBO",name:"BOBO",file:"BOBO.gif"},{id:"BOBO1",name:"BOBO",file:"BOBO1.gif"},{id:"BOBO2",name:"BOBO",file:"BOBO2.gif"},
+{id:"FATTY",name:"FATTY",file:"FATTY.gif"},{id:"FATTY1",name:"FATTY",file:"FATTY1.gif"},
+{id:"GRANDPA_QUOKKA",name:"GRANDPA QUOKKA",file:"GRANDPA%20QUOKKA.gif"},
+{id:"HATTY",name:"HATTY",file:"HATTY.gif"},{id:"HATTY1",name:"HATTY",file:"HATTY1.gif"},
+{id:"MAMA_QUOKKA",name:"MAMA QUOKKA",file:"MAMA%20QUOKKA.gif"},{id:"MAMA_QUOKKA1",name:"MAMA QUOKKA",file:"MAMA%20QUOKKA1.gif"},
+{id:"MARSH",name:"MARSH",file:"MARSH.gif"},{id:"MR_BURNT",name:"MR.BURNT",file:"MR.BURNT.gif"},
+{id:"PAPA_QUOKKA",name:"PAPA QUOKKA",file:"PAPA%20QUOKKA.gif"},{id:"BRIC",name:"BRIC",file:"BRIC.gif"},
+{id:"QUOKKA",name:"QUOKKA",file:"QUOKKA.gif"},{id:"QUOKKA1",name:"QUOKKA",file:"QUOKKA1.gif"},{id:"QUOKKA2",name:"QUOKKA",file:"QUOKKA2.gif"},
+{id:"QUOKKA3",name:"QUOKKA",file:"QUOKKA3.gif"},{id:"QUOKKA4",name:"QUOKKA",file:"QUOKKA4.gif"},{id:"QUOKKA5",name:"QUOKKA",file:"QUOKKA5.gif"},
+{id:"QUOKKA6",name:"QUOKKA",file:"QUOKKA6.gif"},{id:"QUOKKA7",name:"QUOKKA",file:"QUOKKA7.gif"},{id:"QUOKKA8",name:"QUOKKA",file:"QUOKKA8.gif"},
+{id:"QUOKKA9",name:"QUOKKA",file:"QUOKKA9.gif"},{id:"QUOKKA10",name:"QUOKKA",file:"QUOKKA10.gif"},{id:"QUOKKA11",name:"QUOKKA",file:"QUOKKA11.gif"}
+];
+
+/* =========================================================
+   相簿設定（要新增相簿，只需在 ALBUM_DEFS 加一行）
+   id    ：相簿代號，存檔用，建立後不可更改
+   start ：第一張貼圖的編號（同一本相簿的編號是連續的）
+   count ：貼圖張數
+   v     ：網址的版本參數（?v=）
+   price ：可省略，預設 ALBUM_PRICE
+========================================================= */
+const STICKER_CDN="https://stickershop.line-scdn.net/stickershop/v1/sticker/";
+const ALBUM_PRICE=500,PER_PAGE=4;
+const ALBUM_DEFS=[
+{id:"album_001",title:"QUOKKA & BOBO 腦袋裡都在想什麼？",start:937836649,count:24,v:1},
+{id:"album_002",title:"Quokka 與 BOBO 情緒滿滿的一天！",start:691386577,count:24,v:6},
+{id:"album_003",title:"你好！又是 Quokka 喔",start:583194854,count:24,v:6},
+{id:"album_004",title:"初次見面你好，我是 Quokka！",start:556180734,count:24,v:6},
+{id:"album_005",title:"QUOKKA 和 BOBO 心情滿滿",start:829258313,count:24,v:3},
+{id:"album_006",title:"來玩吧！到 QUOKKA 和 BOBO 的家！",start:798288513,count:24,v:2},
+{id:"album_007",title:"EVERYBODY COCOCUP!",start:733869809,count:24,v:2},
+{id:"album_008",title:"和 QUOKKA & BOBO 一起過夏天",start:787765169,count:24,v:2}
+];
+function stickerUrls(n,v){const b=`${STICKER_CDN}${n}/iPhone/`;return{staticUrl:`${b}sticker@2x.png?v=${v}`,animationUrl:`${b}sticker_animation@2x.png?v=${v}`}}
+const ALBUMS=ALBUM_DEFS.map(d=>({id:d.id,title:d.title,price:d.price??ALBUM_PRICE,stickers:Array.from({length:d.count},(_,i)=>{const n=d.start+i;return{id:String(n),...stickerUrls(n,d.v)}})}));
+const getAlbum=id=>ALBUMS.find(a=>a.id===id);
+const pageCount=a=>Math.max(1,Math.ceil(a.stickers.length/PER_PAGE));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+let state={money:0,unlockedAlbums:[],selectedCharacter:"QUOKKA",round:null};
+let db,activeAlbum=null,albumPage=0,viewerIndex=0,viewingStickers=[];
+const isUnlocked=id=>state.unlockedAlbums.includes(id);
+const $=id=>document.getElementById(id);
+function toast(msg){const el=$("toast");el.textContent=msg;el.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display="none",2600)}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains("state"))d.createObjectStore("state")};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function loadState(){return new Promise((resolve,reject)=>{const tx=db.transaction("state","readonly"),r=tx.objectStore("state").get(STATE_KEY);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}
+function saveState(){return new Promise((resolve,reject)=>{const tx=db.transaction("state","readwrite");tx.objectStore("state").put(state,STATE_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+async function init(){try{db=await openDB();const saved=await loadState();if(saved&&typeof saved==="object")state={...state,...saved};if(!Array.isArray(state.unlockedAlbums))state.unlockedAlbums=[];await saveState()}catch(e){toast("存檔資料庫無法開啟："+e.message)}renderAll();renderCharacters();registerSW()}
+function renderAll(){$("money").textContent=Math.floor(state.money||0);renderAlbums()}
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(name+"Page").classList.add("active");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="settings")renderCharacters();if(name==="albums")renderAlbums()}
+
+/* ===== 相簿 ===== */
+function renderAlbums(){
+  const owned=ALBUMS.filter(a=>isUnlocked(a.id)).length;
+  $("albumSummary").textContent=`已解鎖 ${owned} / ${ALBUMS.length} 本`;
+  $("albumList").innerHTML=ALBUMS.map(a=>{const u=isUnlocked(a.id);return `<div class="album-card${u?"":" locked"}"><img loading="lazy" src="${a.stickers[0].staticUrl}" alt="相簿封面"><strong>${esc(a.title)}</strong><div class="small">${a.stickers.length} 張貼圖・${pageCount(a)} 頁</div><button class="btn ${u?"secondary":"gold"}" style="margin-top:8px" onclick="${u?"openAlbum":"buyAlbum"}('${a.id}')">${u?"開啟相簿":"解鎖 $"+a.price}</button></div>`}).join("");
+}
+async function buyAlbum(id){const a=getAlbum(id);if(!a)return;if(isUnlocked(id))return openAlbum(id);if(state.money<a.price)return toast(`金錢不足，需要 $${a.price}`);if(!confirm(`花費 $${a.price} 解鎖「${a.title}」？`))return;state.money-=a.price;state.unlockedAlbums.push(id);await saveState();renderAll();openAlbum(id);toast("相簿已解鎖！")}
+function openAlbum(id){const a=getAlbum(id);if(!a)return;if(!isUnlocked(id))return toast("請先解鎖相簿");activeAlbum=a;albumPage=0;$("albumList").style.display="none";$("albumDetail").style.display="block";document.querySelector("main").scrollTop=0;renderAlbumPage()}
+function closeAlbum(){$("albumList").style.display="grid";$("albumDetail").style.display="none";activeAlbum=null}
+function renderAlbumPage(){const pages=pageCount(activeAlbum);albumPage=clamp(albumPage,0,pages-1);const arr=activeAlbum.stickers.slice(albumPage*PER_PAGE,albumPage*PER_PAGE+PER_PAGE);$("albumTitle").textContent=activeAlbum.title;$("albumPageLabel").textContent=`第 ${albumPage+1} / ${pages} 頁`;$("pageInfo").textContent=`${albumPage+1} / ${pages}`;$("prevPage").disabled=albumPage===0;$("nextPage").disabled=albumPage>=pages-1;$("stickerGrid").innerHTML=arr.map((s,i)=>{const n=albumPage*PER_PAGE+i;return `<button class="sticker" onclick="openViewer(${n})"><img loading="lazy" src="${s.staticUrl}" alt="貼圖 ${s.id}"><small>${n+1}</small></button>`}).join("")}
+function changeAlbumPage(d){albumPage+=d;renderAlbumPage()}
+function openViewer(i){viewerIndex=i;viewingStickers=activeAlbum.stickers;$("viewerImage").src=viewingStickers[i].animationUrl;$("viewer").classList.add("show")}
+function closeViewer(){$("viewer").classList.remove("show");$("viewerImage").removeAttribute("src")}
+function moveViewer(d){viewerIndex=(viewerIndex+d+viewingStickers.length)%viewingStickers.length;$("viewerImage").src=viewingStickers[viewerIndex].animationUrl}
+
+/* ===== 角色 ===== */
+function characterURL(c){return MEMBER_BASE+c.file}
+function renderCharacters(){$("characterList").innerHTML=CHARACTERS.map(c=>`<button class="character ${state.selectedCharacter===c.id?"selected":""}" onclick="selectCharacter('${c.id}')"><img loading="lazy" src="${characterURL(c)}" alt="${c.name}" onerror="this.style.opacity='.25'"><div>${c.name}</div><div class="small">${state.selectedCharacter===c.id?"使用中":"選擇"}</div></button>`).join("")}
+async function selectCharacter(id){state.selectedCharacter=id;await saveState();renderCharacters();toast("已更換彈珠台角色")}
+
+/* =========================================================
+   夜市彈珠台
+   - 固定步長（1/240 秒）物理模擬，即時與快轉共用，結果一致
+   - 放下彈珠當下就把初始條件（位置、初速、種子）存檔，
+     重新整理或中途離開時用同一套模擬快轉出同一落點，不能重抽
+========================================================= */
+const PB_W=360,PB_H=560,PB_L=10,PB_R=350,PB_SLOTS=7,PB_SLOT_W=(PB_R-PB_L)/PB_SLOTS;
+const PB_SLOT_TOP=470,PB_SLOT_BOT=548,PB_LAND_Y=498,PB_MR=8,PB_PEG_R=5;
+const PB_GRAVITY=900,PB_DT=1/240,PB_MAX_SPEED=900,PB_PEG_REST=.55,PB_WALL_REST=.45,PB_DIV_REST=.3;
+const PB_DROP_Y=66,PB_CHAR_Y=6,PB_CHAR_SPEED=150,PB_MAX_SIM_STEPS=240*90,PB_MARBLES=3;
+const PB_PEG_COLORS=["#ff7a9a","#ffb84d","#6ed0a0","#6bb8ff","#c08bff"];
+const PB_SLOT_COLORS=["#ff9fb5","#ffc98a","#a8e6b8","#9fd3ff","#d3b3ff","#fff1a0","#ffd6c0"];
+const PB_PEGS=(()=>{const l=[];for(let row=0;row<8;row++){const y=120+row*42,even=row%2===0,n=even?6:5,x0=even?38:66;for(let i=0;i<n;i++)l.push({x:x0+i*56,y,c:PB_PEG_COLORS[(row+i)%PB_PEG_COLORS.length]})}return l})();
+const PB_PLATES=[{x1:PB_L,y1:330,x2:40,y2:346,t:3,rest:PB_PEG_REST},{x1:PB_R,y1:330,x2:PB_R-30,y2:346,t:3,rest:PB_PEG_REST}];
+const PB_DIVIDERS=(()=>{const l=[];for(let i=1;i<PB_SLOTS;i++){const x=PB_L+PB_SLOT_W*i;l.push({x1:x,y1:PB_SLOT_TOP,x2:x,y2:PB_SLOT_BOT,t:3,rest:PB_DIV_REST})}return l})();
+const PB_SEGS=PB_PLATES.concat(PB_DIVIDERS);
+const pb={running:false,raf:0,last:0,acc:0,charX:PB_W/2,jx:0,joy:{active:false,pid:null,vx:0},keys:{},marble:null,anim:null,dpr:1,timer:0,bound:false};
+const pbIcon=v=>v>=100?"💎":v>=60?"💰":"🪙";
+
+function generateBoard(){const a=[20,40,60,80,100];const b=[a[Math.random()*5|0],a[Math.random()*5|0]];const all=[...a,...b];for(let i=all.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}return all}
+function newRound(){return{id:"r_"+Date.now(),board:generateBoard(),drops:[],pending:null,rewarded:false}}
+
+function pbMulberry(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function pbMakeMarble(spec){return{x:spec.x,y:PB_DROP_Y,vx:spec.vx,vy:0,still:0,t:0,rng:pbMulberry(spec.seed),landed:false,slot:-1}}
+function pbCollideCircle(m,cx,cy,rad,rest){let dx=m.x-cx,dy=m.y-cy,d=Math.hypot(dx,dy);const minD=PB_MR+rad;if(d>=minD)return;if(d<1e-6){dx=0;dy=-1;d=1}const nx=dx/d,ny=dy/d;m.x=cx+nx*minD;m.y=cy+ny*minD;const vn=m.vx*nx+m.vy*ny;if(vn<0){m.vx-=(1+rest)*vn*nx;m.vy-=(1+rest)*vn*ny;const tx=-ny,ty=nx,vt=m.vx*tx+m.vy*ty;m.vx-=vt*.03*tx;m.vy-=vt*.03*ty}}
+function pbCollideSeg(m,s){const ex=s.x2-s.x1,ey=s.y2-s.y1,l2=ex*ex+ey*ey;let t=((m.x-s.x1)*ex+(m.y-s.y1)*ey)/l2;t=clamp(t,0,1);pbCollideCircle(m,s.x1+ex*t,s.y1+ey*t,s.t,s.rest)}
+function pbStepMarble(m,dt){
+  if(m.landed)return;
+  m.t+=dt;m.vy+=PB_GRAVITY*dt;
+  const sp=Math.hypot(m.vx,m.vy);if(sp>PB_MAX_SPEED){m.vx*=PB_MAX_SPEED/sp;m.vy*=PB_MAX_SPEED/sp}
+  m.x+=m.vx*dt;m.y+=m.vy*dt;
+  if(m.x<PB_L+PB_MR){m.x=PB_L+PB_MR;m.vx=Math.abs(m.vx)*PB_WALL_REST}else if(m.x>PB_R-PB_MR){m.x=PB_R-PB_MR;m.vx=-Math.abs(m.vx)*PB_WALL_REST}
+  for(let i=0;i<PB_PEGS.length;i++){const p=PB_PEGS[i];if(Math.abs(p.y-m.y)>PB_MR+PB_PEG_R+2)continue;pbCollideCircle(m,p.x,p.y,PB_PEG_R,PB_PEG_REST)}
+  for(let i=0;i<PB_SEGS.length;i++)pbCollideSeg(m,PB_SEGS[i]);
+  if(Math.hypot(m.vx,m.vy)<25&&m.y<PB_LAND_Y){m.still+=dt;if(m.still>.5){m.vx+=(m.rng()-.5)*(220+m.t*10);m.vy-=60;m.still=0}}else m.still=0;
+  if(m.y>=PB_LAND_Y){m.landed=true;m.slot=clamp(Math.floor((m.x-PB_L)/PB_SLOT_W),0,PB_SLOTS-1)}
+}
+function pbSimulateSpec(spec){const m=pbMakeMarble(spec);for(let i=0;i<PB_MAX_SIM_STEPS&&!m.landed;i++)pbStepMarble(m,PB_DT);if(!m.landed){m.landed=true;m.slot=clamp(Math.floor((m.x-PB_L)/PB_SLOT_W),0,PB_SLOTS-1)}return m}
+
+/* ----- 結算／落點記錄 ----- */
+async function settleRound(){
+  const r=state.round;if(!r||r.rewarded)return;
+  const total=r.drops.reduce((s,slot)=>s+r.board[slot],0);
+  r.rewarded=true;r.totalReward=total;state.money+=total;
+  await saveState();renderAll();toast(`獲得 $${total}`);
+}
+/* 飛行中的彈珠（重新整理／中途離開）快轉到落點並記錄，不能重抽 */
+async function pbResolvePending(){
+  const r=state.round;if(!r||!r.pending)return;
+  const m=pbSimulateSpec(r.pending);
+  r.pending=null;r.drops.push(m.slot);
+  if(r.drops.length>=PB_MARBLES)await settleRound();else await saveState();
+}
+function pbHandleLanding(m,ts){
+  const r=state.round;if(!r||!r.pending)return;
+  r.pending=null;r.drops.push(m.slot);
+  const k=r.drops.filter(s=>s===m.slot).length-1,pos=pbStackPos(m.slot,k);
+  pb.anim={idx:r.drops.length-1,x:m.x,y:m.y,tx:pos.x,ty:pos.y,start:ts,dur:280};
+  pbUpdateHud();
+  if(r.drops.length>=PB_MARBLES){settleRound().then(()=>{clearTimeout(pb.timer);pb.timer=setTimeout(pbShowResult,900)})}
+  else saveState().catch(()=>{});
+}
+function pbShowResult(){
+  const r=state.round;if(!pb.running||!r||!r.rewarded)return;
+  const total=r.drops.reduce((s,slot)=>s+r.board[slot],0);
+  $("pbResultBody").innerHTML=r.drops.map((s,i)=>`<div class="pb-res-line"><span>第 ${i+1} 顆</span><b>${pbIcon(r.board[s])} $${r.board[s]}</b></div>`).join("")+`<div class="pb-res-total">本局獲得 $${total}</div>`;
+  $("pbResult").classList.add("show");
+}
+async function pbReplay(){
+  $("pbResult").classList.remove("show");
+  clearTimeout(pb.timer);
+  state.round=newRound();pb.marble=null;pb.anim=null;pb.charX=PB_W/2;
+  await saveState();pbUpdateHud();
+}
+
+/* ----- 畫面 ----- */
+function pbRoundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()}
+function pbDrawMarble(ctx,x,y,alpha){ctx.save();ctx.globalAlpha=alpha==null?1:alpha;const g=ctx.createRadialGradient(x-3,y-3,1,x,y,PB_MR);g.addColorStop(0,"#fff");g.addColorStop(.35,"#9fe0ff");g.addColorStop(1,"#3a8fd8");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,PB_MR,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1;ctx.stroke();ctx.restore()}
+function pbStackPos(slot,k){const offs=[0,-11,11];return{x:PB_L+PB_SLOT_W*(slot+.5)+offs[k%3],y:PB_SLOT_BOT-11-Math.floor(k/3)*14}}
+function pbRender(now){
+  const cv=$("pbCanvas");if(!cv)return;
+  const ctx=cv.getContext("2d"),k=pb.dpr||1,r=state.round;
+  ctx.setTransform(k,0,0,k,0,0);ctx.clearRect(0,0,PB_W,PB_H);
+  const bg=ctx.createLinearGradient(0,0,0,PB_H);bg.addColorStop(0,"#5a3f86");bg.addColorStop(1,"#2c1e50");
+  ctx.fillStyle=bg;pbRoundRect(ctx,0,0,PB_W,PB_H,14);ctx.fill();
+  ctx.fillStyle="rgba(255,244,214,.10)";pbRoundRect(ctx,PB_L,80,PB_R-PB_L,PB_SLOT_BOT-80,10);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;ctx.stroke();
+  for(let x=PB_L+6;x<PB_R;x+=20){ctx.fillStyle=PB_PEG_COLORS[Math.floor((x-PB_L)/20)%PB_PEG_COLORS.length];ctx.beginPath();ctx.arc(x,79,3.2,0,Math.PI*2);ctx.fill()}
+  if(r&&!r.rewarded&&!r.pending&&!pb.marble&&r.drops.length<PB_MARBLES){
+    ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=2;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(pb.charX,PB_DROP_Y+PB_MR);ctx.lineTo(pb.charX,112);ctx.stroke();ctx.setLineDash([]);
+    pbDrawMarble(ctx,pb.charX,PB_DROP_Y,.55);
+  }
+  for(let i=0;i<PB_SLOTS;i++){
+    const v=r?r.board[i]:0,x=PB_L+PB_SLOT_W*i,cx=x+PB_SLOT_W/2,top=v>=100;
+    ctx.fillStyle=top?"rgba(255,217,102,.55)":"rgba(255,255,255,.14)";
+    pbRoundRect(ctx,x+3,PB_SLOT_TOP+6,PB_SLOT_W-6,PB_SLOT_BOT-PB_SLOT_TOP-8,8);ctx.fill();
+    ctx.strokeStyle=top?"#ffd966":PB_SLOT_COLORS[i%PB_SLOT_COLORS.length];ctx.lineWidth=2;ctx.stroke();
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font="22px sans-serif";ctx.fillStyle="#fff";ctx.fillText(pbIcon(v),cx,PB_SLOT_TOP+26);
+    ctx.font="bold 13px sans-serif";ctx.fillStyle=top?"#fff3c4":"#fff";ctx.fillText("$"+v,cx,PB_SLOT_TOP+50);
+  }
+  ctx.lineCap="round";ctx.strokeStyle="#fff3e0";ctx.lineWidth=6;
+  PB_DIVIDERS.forEach(s=>{ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke()});
+  ctx.strokeStyle="#ffc58a";
+  PB_PLATES.forEach(s=>{ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke()});
+  PB_PEGS.forEach(p=>{ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,PB_PEG_R,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.5;ctx.stroke()});
+  if(r){
+    const seen=new Array(PB_SLOTS).fill(0);
+    r.drops.forEach((slot,idx)=>{
+      const pos=pbStackPos(slot,seen[slot]++);
+      if(pb.anim&&pb.anim.idx===idx&&now-pb.anim.start<pb.anim.dur){const u=(now-pb.anim.start)/pb.anim.dur,e=1-(1-u)*(1-u);pbDrawMarble(ctx,pb.anim.x+(pos.x-pb.anim.x)*e,pb.anim.y+(pos.y-pb.anim.y)*e)}
+      else pbDrawMarble(ctx,pos.x,pos.y);
+    });
+  }
+  if(pb.marble&&!pb.marble.landed)pbDrawMarble(ctx,pb.marble.x,pb.marble.y);
+  const el=$("pbPlayer");if(el)el.style.transform=`translate(${(pb.charX-24).toFixed(1)}px,${PB_CHAR_Y}px)`;
+}
+function pbFit(){
+  const wrap=$("pbFieldWrap"),stage=$("pbStage"),cv=$("pbCanvas");if(!wrap||!stage||!cv)return;
+  const s=Math.min(wrap.clientWidth/PB_W,wrap.clientHeight/PB_H,1.6)||1;
+  stage.style.transform=`translate(-50%,-50%) scale(${s})`;
+  const dpr=Math.max(1,Math.min(3,(window.devicePixelRatio||1)*s)),w=Math.round(PB_W*dpr);
+  if(cv.width!==w){cv.width=w;cv.height=Math.round(PB_H*dpr)}
+  pb.dpr=cv.width/PB_W;
+}
+function pbUpdateHud(){
+  const r=state.round;if(!r)return;
+  const left=Math.max(0,PB_MARBLES-(r.drops.length+(r.pending?1:0)));
+  $("pbCount").textContent=`🔵 剩 ${left}／${PB_MARBLES}`;
+  const can=!r.rewarded&&!r.pending&&!pb.marble&&left>0,btn=$("pbDrop");
+  btn.disabled=!can;btn.classList.toggle("ready",can);
+}
+
+/* ----- 操作 ----- */
+function pbSetKnob(dx){const k=$("pbJoyKnob");if(k)k.style.transform=`translate(${dx}px,0px)`}
+function pbJoyMove(e){const r=$("pbJoystick").getBoundingClientRect(),radius=r.width/2-23,dx=clamp(e.clientX-(r.left+r.width/2),-radius,radius);pbSetKnob(dx);pb.joy.vx=dx/radius}
+function pbJoyEnd(e){if(!pb.joy.active||(e&&e.pointerId!==pb.joy.pid))return;pb.joy={active:false,pid:null,vx:0};pbSetKnob(0)}
+function pbBind(){
+  if(pb.bound)return;pb.bound=true;
+  const joy=$("pbJoystick"),drop=$("pbDrop");
+  joy.addEventListener("pointerdown",e=>{if(!pb.running)return;e.preventDefault();e.stopPropagation();pb.joy.active=true;pb.joy.pid=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){}pbJoyMove(e)});
+  joy.addEventListener("pointermove",e=>{if(!pb.joy.active||e.pointerId!==pb.joy.pid)return;e.preventDefault();pbJoyMove(e)});
+  joy.addEventListener("pointerup",pbJoyEnd);joy.addEventListener("pointercancel",pbJoyEnd);joy.addEventListener("lostpointercapture",pbJoyEnd);
+  drop.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();dropMarble()});
+  window.addEventListener("resize",()=>{if(pb.running)pbFit()});
+  const km={ArrowLeft:"left",a:"left",A:"left",ArrowRight:"right",d:"right",D:"right"};
+  window.addEventListener("keydown",e=>{if(!pb.running)return;if(km[e.key]){pb.keys[km[e.key]]=true;e.preventDefault()}if(e.key===" "||e.key==="Enter"){e.preventDefault();dropMarble()}});
+  window.addEventListener("keyup",e=>{if(km[e.key])pb.keys[km[e.key]]=false});
+}
+async function dropMarble(){
+  const r=state.round;
+  if(!pb.running||!r||r.rewarded||r.pending||pb.marble||r.drops.length>=PB_MARBLES)return;
+  const spec={x:Math.round(pb.charX*10)/10,vx:Math.round(clamp(pb.jx*60+(Math.random()-.5)*24,-60,60)*100)/100,seed:Math.floor(Math.random()*2147483646)+1};
+  r.pending=spec;pb.marble=pbMakeMarble(spec);pb.acc=0;pbUpdateHud();
+  try{await saveState()}catch(_){}
+}
+function pbLoop(ts){
+  pb.raf=0;if(!pb.running)return;
+  const dt=Math.min(.05,(ts-(pb.last||ts))/1000);pb.last=ts;
+  let jx=pb.joy.vx;if(!pb.joy.active)jx=(pb.keys.right?1:0)-(pb.keys.left?1:0);
+  pb.jx=jx;
+  if(Math.abs(jx)>.12)pb.charX=clamp(pb.charX+jx*PB_CHAR_SPEED*dt,PB_L+24,PB_R-24);
+  if(pb.marble){
+    pb.acc+=dt;
+    while(pb.acc>=PB_DT&&!pb.marble.landed){pbStepMarble(pb.marble,PB_DT);pb.acc-=PB_DT}
+    if(pb.marble.landed){const m=pb.marble;pb.marble=null;pb.acc=0;pbHandleLanding(m,ts)}
+  }
+  pbRender(ts);
+  pb.raf=requestAnimationFrame(pbLoop);
+}
+function pbLaunch(){
+  pbBind();
+  const ch=CHARACTERS.find(x=>x.id===state.selectedCharacter)||CHARACTERS[0],img=$("pbPlayerImg");
+  img.style.display="";if(img.nextElementSibling)img.nextElementSibling.style.display="";img.src=characterURL(ch);
+  pb.charX=PB_W/2;pb.marble=null;pb.anim=null;pb.keys={};pb.joy={active:false,pid:null,vx:0};pb.jx=0;pb.acc=0;pb.last=0;pb.running=true;
+  pbSetKnob(0);$("pbResult").classList.remove("show");$("pinballLayer").classList.add("show");
+  pbFit();pbUpdateHud();pbRender(performance.now());
+  pb.raf=requestAnimationFrame(pbLoop);
+}
+async function startPinball(){
+  if(pb.running)return;
+  const r=state.round;
+  const resume=!!(r&&!r.rewarded&&Array.isArray(r.drops)&&r.drops.length<PB_MARBLES&&Array.isArray(r.board)&&r.board.length===PB_SLOTS);
+  if(!resume){state.round=newRound();await saveState()}
+  else if(r.pending){
+    if(!Number.isFinite(r.pending.seed))r.pending.seed=1;
+    await pbResolvePending();
+  }
+  pbLaunch();
+  if(state.round.rewarded)pbShowResult();
+}
+async function leavePinball(){
+  if(!pb.running)return;
+  pb.running=false;clearTimeout(pb.timer);
+  if(pb.raf){cancelAnimationFrame(pb.raf);pb.raf=0}
+  pb.marble=null;pb.anim=null;pb.joy={active:false,pid:null,vx:0};pb.keys={};pbSetKnob(0);
+  try{await pbResolvePending()}catch(_){}
+  $("pinballLayer").classList.remove("show");$("pbResult").classList.remove("show");
+  renderAll();showPage("games");
+}
+
+/* ===== 下載 / 存檔 ===== */
+function hasAPNG(buffer){const b=new Uint8Array(buffer);if(b.length<40)return{ok:false,frames:0};let pos=8,actl=false,fc=0;while(pos+12<=b.length){const len=(b[pos]*16777216)+(b[pos+1]<<16)+(b[pos+2]<<8)+b[pos+3];if(len<0||pos+12+len>b.length)break;const type=String.fromCharCode(...b.slice(pos+4,pos+8));if(type==="acTL"){actl=true}if(type==="fcTL")fc++;pos+=12+len;if(type==="IEND")break}return{ok:actl&&fc>=2,frames:fc}}
+async function fetchBlob(url){const res=await fetch(url,{mode:"cors",cache:"no-store"});if(!res.ok)throw new Error(`HTTP ${res.status}`);return await res.blob()}
+async function loadZip(){if(window.JSZip)return;await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";s.onload=resolve;s.onerror=()=>reject(new Error("JSZip 載入失敗，請確認網路"));document.head.appendChild(s)})}
+async function downloadAlbum(){
+  const album=activeAlbum;if(!album||!isUnlocked(album.id))return toast("請先解鎖相簿");
+  try{
+    toast("正在準備相簿 ZIP…");await loadZip();
+    const zip=new JSZip(),sf=zip.folder("static"),af=zip.folder("animation"),info=[],list=album.stickers;
+    $("downloadProgress").style.width="0";
+    for(let i=0;i<list.length;i++){
+      const s=list[i];
+      const [st,an]=await Promise.all([fetchBlob(s.staticUrl),fetchBlob(s.animationUrl)]);
+      const check=hasAPNG(await an.arrayBuffer());
+      if(!check.ok)throw new Error(`貼圖 ${s.id} 的 animationUrl 未檢測到有效 APNG 動畫影格（fcTL=${check.frames}）`);
+      sf.file(`${s.id}.png`,st);af.file(`${s.id}.png`,an);
+      info.push({id:s.id,staticUrl:s.staticUrl,animationUrl:s.animationUrl,apngFrames:check.frames});
+      $("downloadStatus").textContent=`已處理 ${i+1} / ${list.length} 張`;$("downloadProgress").style.width=((i+1)/list.length*100)+"%";
     }
-
-    function addStaffRow() {
-        const div = document.createElement('div');
-        div.className = 'staff-row';
-        div.innerHTML = `<input type="text" class="s-name" placeholder="姓名" style="width:60px" oninput="updateSatInputs()">
-            <label><input type="checkbox" class="s-m">早</label> <label><input type="checkbox" class="s-a">午</label> 
-            <label><input type="checkbox" class="s-e">晚</label> <input type="text" class="s-note" placeholder="平日備註" style="width:80px">`;
-        document.getElementById('staff-settings').appendChild(div);
-    }
-
-    function renderSchedule() {
-        const year = parseInt(document.getElementById('year').value);
-        const month = parseInt(document.getElementById('month').value);
-        const excludes = document.getElementById('exclude-input').value.split(',').map(s => s.trim()).filter(s => s);
-        const satFix = document.getElementById('fixed-sat-note').value;
-        const sunFix = document.getElementById('fixed-sun-note').value;
-        
-        const satAssignment = {};
-        document.querySelectorAll('.sat-worker').forEach(input => { satAssignment[input.dataset.date] = input.value; });
-
-        const staffList = [];
-        document.querySelectorAll('.staff-row').forEach(row => {
-            const name = row.querySelector('.s-name').value;
-            if(name) staffList.push({ name, m: row.querySelector('.s-m').checked, a: row.querySelector('.s-a').checked, e: row.querySelector('.s-e').checked, note: row.querySelector('.s-note').value });
-        });
-
-        const numStaff = staffList.length;
-        if(numStaff === 0) return;
-
-        const daysInMonth = new Date(year, month, 0).getDate();
-        let startDay = new Date(year, month - 1, 1).getDay(); if (startDay === 0) startDay = 7;
-
-        let output = document.getElementById('schedule-output');
-        let html = `<table id="full-schedule">`;
-        
-        // 星期列 (使用 colspan)
-        html += `<tr class="header-row"><td class="shift-label">星期</td>`;
-        const weekNames = ['一','二','三','四','五','六','日'];
-        for(let i=0; i<7; i++){
-            html += `<td colspan="${numStaff}">${weekNames[i]}</td>`;
-        }
-        html += `</tr>`;
-
-        let currentDay = 1;
-        while (currentDay <= daysInMonth) {
-            // 日期列 (使用 colspan)
-            html += `<tr class="date-row"><td class="shift-label">日期</td>`;
-            let weekDays = [];
-            for (let i = 1; i <= 7; i++) {
-                let d = currentDay + (i - (currentDay === 1 ? startDay : 1));
-                let isCurrentMonth = (d > 0 && d <= daysInMonth);
-                let cellClass = (i === 6) ? "sat-cell" : (i === 7) ? "sun-cell" : "";
-                
-                html += `<td colspan="${numStaff}" class="${cellClass}">${isCurrentMonth ? d : ""}</td>`;
-                weekDays.push(isCurrentMonth ? {d, dayIdx: i} : null);
-            }
-            html += `</tr>`;
-
-            const shifts = [{k:'m', l:'早'}, {k:'a', l:'午'}, {k:'e', l:'晚'}, {k:'note', l:'班'}];
-            shifts.forEach(shift => {
-                html += `<tr><td class="shift-label">${shift.l}</td>`;
-                weekDays.forEach((dayInfo, idx) => {
-                    const dayIdx = idx + 1;
-                    const cellClass = (dayIdx === 6) ? "sat-cell" : (dayIdx === 7) ? "sun-cell" : "";
-                    staffList.forEach(staff => {
-                        let content = "";
-                        if (dayInfo) {
-                            const isExcl = excludes.includes(`${dayInfo.d}-${staff.name}`);
-                            if (shift.k === 'note') {
-                                if (dayIdx === 6) content = satFix;
-                                else if (dayIdx === 7) content = sunFix;
-                                else content = staff.note;
-                            } else {
-                                if (!isExcl) {
-                                    if (dayIdx === 6) { 
-                                        if (staff.name === satAssignment[dayInfo.d] && shift.k === 'm') content = staff.name;
-                                    } else if (dayIdx <= 5) {
-                                        if (staff[shift.k]) content = staff.name;
-                                    }
-                                }
-                            }
-                        }
-                        html += `<td class="${cellClass}">${content}</td>`;
-                    });
-                });
-                html += `</tr>`;
-            });
-            currentDay += (currentDay === 1) ? (8 - startDay) : 7;
-        }
-        html += `</table>`;
-        output.innerHTML = html;
-    }
-
-    function exportExcel() {
-        const table = document.getElementById("full-schedule");
-        const wb = XLSX.utils.table_to_book(table);
-        XLSX.writeFile(wb, `${document.getElementById('year').value}年${document.getElementById('month').value}月藥局班表.xlsx`);
-    }
-    window.onload = updateSatInputs;
+    zip.file("album-info.json",JSON.stringify({title:album.title,stickers:info},null,2));
+    const blob=await zip.generateAsync({type:"blob"}),a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download=album.title.replace(/[\\/:*?"<>|]/g,"_")+".zip";a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);toast("相簿 ZIP 已建立");
+  }catch(e){toast("下載失敗："+e.message)}
+}
+async function downloadAllAssets(){
+  const albums=ALBUMS.filter(a=>isUnlocked(a.id));
+  if(!albums.length)return toast("尚未解鎖任何相簿");
+  const jobs=[];
+  albums.forEach(a=>a.stickers.forEach(s=>{jobs.push({label:`${s.id} static`,url:s.staticUrl});jobs.push({label:`${s.id} animation`,url:s.animationUrl,apng:true})}));
+  CHARACTERS.forEach(c=>jobs.push({label:`${c.id} GIF`,url:characterURL(c)}));
+  let done=0;const failed=[];
+  $("downloadStatus").textContent="開始下載資源";
+  const cache=await caches.open("quokka-assets-v1");
+  for(const j of jobs){
+    try{const blob=await fetchBlob(j.url);if(j.apng&&!hasAPNG(await blob.arrayBuffer()).ok)throw new Error("APNG 動畫影格檢查失敗");await cache.put(j.url,new Response(blob))}
+    catch(e){failed.push(`${j.label}: ${e.message}`)}
+    done++;$("downloadProgress").style.width=(done/jobs.length*100)+"%";$("downloadStatus").textContent=`${done}/${jobs.length} 個檔案`;
+  }
+  $("downloadStatus").textContent=`完成；失敗 ${failed.length} 個${failed.length?"（"+failed.slice(0,3).join("；")+"）":""}`;
+  toast(failed.length?`下載完成，${failed.length} 個失敗`:"所有相簿與角色資源已下載");
+}
+async function clearImageCache(){if(!confirm("確定清除已下載的圖片快取？不會刪除存檔。"))return;await caches.delete("quokka-assets-v1");toast("圖片快取已清除")}
+async function exportSave(){try{const payload={appId:"quokka-sticker",saveVersion:1,exportedAt:new Date().toISOString(),state};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="QUOKKA_SAVE.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}catch(e){toast("匯出失敗："+e.message)}}
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.appId!=="quokka-sticker"||data.saveVersion!==1||!data.state||!Number.isFinite(data.state.money)||data.state.money<0||!Array.isArray(data.state.unlockedAlbums))throw new Error("存檔格式不正確");if(!confirm("匯入將覆蓋目前進度，確定繼續？"))return;state={...state,...data.state};await saveState();renderAll();renderCharacters();toast("存檔匯入完成")}catch(err){toast("匯入失敗："+err.message)}e.target.value=""});
+async function updateApp(){if(!("serviceWorker"in navigator))return toast("此瀏覽器不支援 Service Worker");try{const reg=await navigator.serviceWorker.getRegistration();if(!reg)return toast("尚未安裝 Service Worker");await reg.update();if(reg.waiting){reg.waiting.postMessage({type:"SKIP_WAITING"});toast("正在更新，稍後重新載入")}else toast("已檢查版本；若有新版，請稍後再按一次更新")}catch(e){toast("更新檢查失敗："+e.message)}}
+function registerSW(){if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("SW",e))}
+if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("controllerchange",()=>location.reload());
+$("viewer").addEventListener("click",e=>{if(e.target===$("viewer"))closeViewer()});
+init();
 </script>
-
 </body>
 </html>
