@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "QUOKKA 貼圖收藏館",
+  "short_name": "QUOKKA",
+  "description": "收藏 QUOKKA & BOBO 動態貼圖，遊玩彈珠台。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eaf3e5",
+  "theme_color": "#6f9564",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/paulie0102-Bear/quokka/refs/heads/main/quokkabobo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
